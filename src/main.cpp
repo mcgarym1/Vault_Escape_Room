@@ -429,6 +429,7 @@ char getDebouncedKey() {
   return '\0';
 }
 
+
 // =========================================================
 // 11. FREERTOS TASK: KEYPAD
 // =========================================================
@@ -455,8 +456,20 @@ void TaskKeypad(void *pvParameters) {
         xSemaphoreGive(serialMutex);
       }
 
-      // Reset with *
-      if (key == '*') {
+      // =====================================================
+      // EMERGENCY RELEASE WITH #
+      // Works during any puzzle stage, including expiration.
+      // =====================================================
+      if (key == '#') {
+        logLine("EMERGENCY", "Emergency release activated using #");
+
+        unlockVault("EMERGENCY RELEASE via #");
+      }
+
+      // =====================================================
+      // RESET AND RELOCK WITH *
+      // =====================================================
+      else if (key == '*') {
         if (stageNow == STAGE_UNLOCKED ||
             stageNow == STAGE_EXPIRED) {
 
@@ -478,7 +491,9 @@ void TaskKeypad(void *pvParameters) {
         }
       }
 
-      // PIN entry
+      // =====================================================
+      // NORMAL PIN ENTRY
+      // =====================================================
       else if (stageNow == STAGE_PIN && isDigit(key)) {
         String pinSnapshot = "";
         bool completedPin = false;
